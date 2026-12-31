@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TAIVAS SHIELD — Amiga-style pixel art arcade air-defence game over the skies of Finland. Place limited-range SAM and AA towers and scramble Finnish F/A-18 Hornets to intercept incoming Kh-101 cruise missiles from the East.">
+  <title>TAIVAS SHIELD — Finland Kh-101 Air Defence</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="cabinet-header">
+    <div class="brand-strip">
+      <svg class="roundel-icon" width="24" height="24" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="7.5" fill="#f0f6ff" stroke="#182234" stroke-width="1"/>
+        <circle cx="8" cy="8" r="4.8" fill="#0044a8"/>
+        <circle cx="8" cy="8" r="2.2" fill="#f0f6ff"/>
+      </svg>
+      <div class="title-block">
+        <h1>TAIVAS SHIELD</h1>
+        <p class="subtitle">FINLAND AIR DEFENCE // F/A-18 HORNET &amp; SAM COMMAND</p>
+      </div>
+    </div>
+    <nav class="header-actions" aria-label="Game controls">
+      <button type="button" id="btn-control-mode" class="amiga-btn" aria-pressed="false">CTRL: KEYBOARD</button>
+      <button type="button" id="btn-auto-fire" class="amiga-btn" aria-pressed="true">AUTO-GUN: ON</button>
+      <button type="button" id="btn-scanlines" class="amiga-btn" aria-pressed="true">CRT: ON</button>
+      <button type="button" id="btn-music" class="amiga-btn" aria-pressed="true">MUSIC: ON</button>
+      <button type="button" id="btn-sfx" class="amiga-btn" aria-pressed="true">SFX: ON</button>
+      <button type="button" id="btn-pause" class="amiga-btn">PAUSE [P]</button>
+      <button type="button" id="btn-briefing" class="amiga-btn amiga-btn-accent">BRIEFING [H]</button>
+    </nav>
+  </header>
+
+  <main class="cabinet-main">
+    <section class="arcade-stage" aria-label="Finland Air Defence Game Screen">
+      <div class="monitor-bezel">
+        <div id="canvas-shell" class="canvas-shell crt-on">
+          <canvas
+            id="game-canvas"
+            width="640"
+            height="480"
+            tabindex="0"
+            aria-label="Taivas Shield arcade battlefield over Finland. Press A and D to turn the F/A-18 Hornet, W to accelerate, S to brake, Space to fire cannon, E to launch Sidewinder missiles, Q for afterburner, R for wingman, and click the map to place defence towers."
+          ></canvas>
+          <div class="crt-overlay" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <section class="command-deck" aria-label="Tactical Tower and Jet Controls">
+        <div class="deck-group" role="group" aria-label="Build Defence Towers">
+          <span class="deck-label">BUILD TOWERS</span>
+          <button type="button" class="tower-card" data-tower="flak" aria-pressed="false">
+            <span class="tower-key">[1]</span>
+            <span class="tower-name">MARKS-23 AA</span>
+            <span class="tower-meta">70 CR · TIGHT</span>
+          </button>
+          <button type="button" class="tower-card" data-tower="nasams" aria-pressed="false">
+            <span class="tower-key">[2]</span>
+            <span class="tower-name">ITO-05 NASAMS</span>
+            <span class="tower-meta">100 CR · SHORT</span>
+          </button>
+          <button type="button" class="tower-card" data-tower="radar" aria-pressed="false">
+            <span class="tower-key">[3]</span>
+            <span class="tower-name">KEVA RADAR SAM</span>
+            <span class="tower-meta">160 CR · MED</span>
+          </button>
+          <button type="button" id="btn-cancel-build" class="amiga-btn amiga-btn-subtle" disabled>CANCEL [ESC]</button>
+        </div>
+
+        <div class="deck-group deck-inspector" id="tower-inspector" aria-label="Selected Tower Actions">
+          <span class="deck-label" id="inspector-title">SECTOR STATUS</span>
+          <span class="inspector-info" id="inspector-info">Select a tower to upgrade or click map to deploy.</span>
+          <div class="inspector-buttons">
+            <button type="button" id="btn-upgrade-tower" class="amiga-btn amiga-btn-gold" hidden>UPGRADE</button>
+            <button type="button" id="btn-sell-tower" class="amiga-btn amiga-btn-danger" hidden>SCRAP</button>
+          </div>
+        </div>
+
+        <div class="deck-group deck-actions" role="group" aria-label="Squadron Actions">
+          <button type="button" id="btn-wingman" class="amiga-btn amiga-btn-cyan" disabled>WINGMAN [R] 0%</button>
+          <button type="button" id="btn-repair-city" class="amiga-btn" hidden>REPAIR CITY (80 CR)</button>
+          <button type="button" id="btn-launch-wave" class="amiga-btn amiga-btn-go">START MISSION</button>
+        </div>
+      </section>
+    </section>
+
+    <div id="sr-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  </main>
+
+  <footer class="cabinet-footer">
+    <ul class="controls-strip">
+      <li><kbd>A</kbd>/<kbd>D</kbd> Turn F/A-18</li>
+      <li><kbd>W</kbd> Accelerate · <kbd>S</kbd> Brake</li>
+      <li><kbd>SPACE</kbd> 20mm Vulcan</li>
+      <li><kbd>E</kbd>/<kbd>RMB</kbd> Sidewinder</li>
+      <li><kbd>Q</kbd> Afterburner</li>
+      <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> + Click Tower</li>
+      <li><kbd>R</kbd> Wingman · <kbd>ENTER</kbd> Wave</li>
+    </ul>
+  </footer>
+
+  <!-- Mission Briefing / Help Modal -->
+  <dialog id="briefing-dialog" closedby="any" aria-labelledby="briefing-title">
+    <div class="dialog-chrome">
+      <div class="dialog-header">
+        <h1 id="briefing-title">OPERATION TAIVAS // MISSION BRIEFING</h1>
+      </div>
+      <div class="dialog-body">
+        <p>Hostile <strong>Kh-101 cruise missiles</strong> are crossing Finland's eastern border targeting <strong>Helsinki, Tampere, Kuopio, and Oulu</strong>. Combine layered ground air-defence towers with agile <strong>Ilmavoimat F/A-18C Hornet</strong> intercepts to protect Finnish skies.</p>
+
+        <h2>1. Ground Defence Towers (Limited Range)</h2>
+        <ul class="briefing-list">
+          <li><strong>[1] MARKS-23 AA (70 CR):</strong> Short-range rapid twin autocannon. Ideal close-in guard around cities or gaps.</li>
+          <li><strong>[2] ITO-05 NASAMS (100 CR):</strong> Medium-range guided SAM launcher. Reliable backbone along eastern approaches.</li>
+          <li><strong>[3] KEVA RADAR SAM (160 CR):</strong> Wide-range high-altitude SAM + early-warning radar. Reveals low-flying stealth missiles and boosts nearby Hornet lock speed.</li>
+          <li>Click any placed tower to <strong>Upgrade (Tier 2 &amp; 3)</strong> or <strong>Scrap (75% refund)</strong>.</li>
+        </ul>
+
+        <h2>2. Fly the F/A-18C Hornet</h2>
+        <ul class="briefing-list">
+          <li><strong>Flight Controls:</strong> Press <kbd>A</kbd>/<kbd>D</kbd> (or Left/Right) to turn, <kbd>W</kbd> (or Up) to accelerate, <kbd>S</kbd> to airbrake, and <kbd>Q</kbd> for Afterburner!</li>
+          <li><strong>Protect Your Towers &amp; Cities:</strong> Towers have short local ranges and resilient Kh-101s destroy a tower in <strong>one direct hit</strong> — intercept incoming missiles before they break through!</li>
+          <li><strong>Finite Ammo, Fuel &amp; Pirkkala Reload:</strong> Your short-range <strong>20mm Vulcan (120 rounds)</strong>, <strong>6 AIM-9X Sidewinders</strong>, and <strong>Afterburner fuel</strong> all run out! Sweep over <strong>Pirkkala Airbase</strong> to refuel, rearm, and repair hull damage.</li>
+          <li><strong>Radar Lock-On:</strong> Keep a Kh-101 steady inside your forward cone to build a <strong>100% AIM-9X lock</strong>, then press <kbd>E</kbd> (or Right-Click) to fire (KEVA Radar domes speed up lock-on).</li>
+          <li><strong>Rare Map Pickups:</strong> Watch for rare drops — <em>Receive apology from Lavrov</em> and <em>Suppress emergency warning SMS</em> — fly over them to heal the closest damaged Finnish city by +1 bar!</li>
+          <li><strong>Proximity Danger:</strong> Do not fly too close to active Kh-101 cruise missiles — proximity blast &amp; jet wash rapidly damage your Hornet's hull integrity!</li>
+          <li><strong>QRA Wingman [R]:</strong> F/A-18 kills charge your wingman gauge — scramble a second Hornet for 18 seconds of dual-jet interception!</li>
+        </ul>
+
+        <h2>3. Mouse-Only Option</h2>
+        <p>Prefer mouse steering? Toggle <strong>CTRL: MOUSE</strong> in the top bar — your Hornet smoothly tracks your cursor while auto-engaging threats, and you can still place towers with <kbd>1</kbd>–<kbd>3</kbd>.</p>
+      </div>
+      <form method="dialog" class="dialog-footer">
+        <button type="submit" value="close" class="amiga-btn amiga-btn-go" autofocus>ROGER THAT [ESC]</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Pause Modal -->
+  <dialog id="pause-dialog" closedby="closerequest" aria-labelledby="pause-title">
+    <div class="dialog-chrome">
+      <div class="dialog-header">
+        <h1 id="pause-title">TACTICAL PAUSE</h1>
+      </div>
+      <div class="dialog-body">
+        <p>Airspace simulation paused. Adjust audio or difficulty settings, or resume defence operations.</p>
+        <div class="pause-settings">
+          <label class="range-field" for="volume-slider">
+            <span>MASTER VOLUME</span>
+            <input id="volume-slider" type="range" min="0" max="100" value="65">
+          </label>
+          <fieldset class="difficulty-fieldset">
+            <legend>DIFFICULTY (TAKES EFFECT ON NEW MISSION)</legend>
+            <label class="radio-option">
+              <input type="radio" name="difficulty" value="cadet" checked>
+              <span><strong>CADET</strong> — Balanced arcade pace (Recommended)</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="difficulty" value="ace">
+              <span><strong>ACE</strong> — Faster salvos, tighter budget, 1.5x score</span>
+            </label>
+          </fieldset>
+        </div>
+      </div>
+      <form method="dialog" class="dialog-footer">
+        <button type="submit" value="restart" class="amiga-btn amiga-btn-danger">RESTART MISSION</button>
+        <button type="submit" value="resume" class="amiga-btn amiga-btn-go" autofocus>RESUME [P]</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
