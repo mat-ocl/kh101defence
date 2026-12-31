@@ -1,6 +1,8 @@
 # TAIVAS SHIELD — Finland Air Defence
 
-An **Amiga 1200-inspired pixel-art arcade air-defence game** built with vanilla HTML5 Canvas, modern CSS, ES Modules, and a Web Audio API Paula-style chiptune synthesizer — zero build tools, ready to host straight on **GitHub Pages**.
+**Play now:** [https://mat-ocl.github.io/kh101defence/](https://mat-ocl.github.io/kh101defence/)
+
+An **Amiga 1200-inspired pixel-art arcade air-defence game** built with vanilla HTML5 Canvas, modern CSS, ES Modules, and a Web Audio API Paula-style chiptune synthesizer — zero build tools, hosted straight on **GitHub Pages**.
 
 ## Gameplay
 
@@ -40,9 +42,9 @@ Hostile **Kh-101 cruise missiles** continuously cross Finland's eastern border t
 
 ## Play NOW
 
-No build step or bundler is required:
+No build step or bundler is required — play directly in your browser:
 
-The game will is live at `https://mat-ocl.github.io/kh101defence/`
+[Play TAIVAS SHIELD on GitHub Pages](https://mat-ocl.github.io/kh101defence/)
 
 
 ## Local Preview

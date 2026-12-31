@@ -67,6 +67,7 @@
   }
 
   button:focus-visible,
+  a:focus-visible,
   canvas:focus-visible,
   input:focus-visible {
     outline: 2px solid var(--cyan-hi);
@@ -122,10 +123,14 @@
   .amiga-btn {
     cursor: pointer;
     appearance: none;
+    display: inline-flex;
+    align-items: center;
     padding: 0.34rem 0.6rem;
     font-size: 0.74rem;
     font-weight: 700;
     letter-spacing: 0.06em;
+    line-height: 1.2;
+    text-decoration: none;
     color: var(--fin-ice);
     background: linear-gradient(180deg, #43577b 0%, #2a3954 100%);
     border: 2px solid;
